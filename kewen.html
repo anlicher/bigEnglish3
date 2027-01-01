@@ -748,3 +748,259 @@ renderApp();
 </script>
 </body>
 </html>
+ showZh = true;
+let allRevealed = false;
+let fontSize = 16.5;
+let speakingIdx = -1;
+let toastTimer = null;
+let clozeAnswers = {}; // "u3-1" -> { selected, correct }
+const $ = id => document.getElementById(id);
+
+function showToast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2500);
+}
+
+function escapeRegExp(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+
+function hashStr(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0) % 100;
+}
+
+function formatExamClozePara(text, unit, pIdx) {
+  const items = unit.cloze_items.filter(it => it.p === pIdx);
+  if (!items.length) return text;
+  let result = text;
+  items.forEach(it => {
+    const key = `${unit.id}-${it.n}`;
+    const ua = clozeAnswers[key];
+    let cls = "c-slot";
+    let label = ` ${it.n} `;
+    if (ua) {
+      cls += ua.correct ? " ok" : " bad";
+      label = `${it.n}. ${it.ans}`;
+    } else if (allRevealed) {
+      cls += " ok";
+      label = `${it.n}. ${it.ans}`;
+    }
+    const re = new RegExp(`\\b${escapeRegExp(it.ans)}\\b`);
+    result = result.replace(re, `<span class="${cls}" onclick="jumpToCloze(${it.n})">${label}</span>`);
+  });
+  return result;
+}
+
+function formatText(text, unit, pIdx) {
+  if (mode === "exam-cloze") return formatExamClozePara(text, unit, pIdx);
+  const tokens = text.split(/([A-Za-zÀ-ÿ’'-]+)/g);
+  return tokens.map((tok, tIdx) => {
+    if (!/[A-Za-z]/.test(tok)) return tok;
+    const clean = tok.toLowerCase().replace(/^['’-]+|['’-]+$/g, "");
+    const meaning = unit.keywords[clean];
+    if (mode === "read") {
+      return meaning ? `<span class="kw" onclick="showToast('${tok.replace(/'/g, "\\'")}：${meaning.replace(/'/g, "\\'")}')">${tok}</span>` : tok;
+    }
+    if (mode === "cloze-core") {
+      return meaning ? `<span class="blank ${allRevealed ? 'revealed' : ''}" onclick="this.classList.toggle('revealed')">${tok}</span>` : tok;
+    }
+    if (mode === "cloze-random") {
+      if (clean.length >= 4 && hashStr(`${unit.id}-${pIdx}-${tIdx}-${clean}`) < 25) {
+        return `<span class="blank ${allRevealed ? 'revealed' : ''}" onclick="this.classList.toggle('revealed')">${tok}</span>`;
+      }
+      return tok;
+    }
+    if (mode === "recite") {
+      if (tok.length >= 2) {
+        return `${tok[0]}<span class="blank ${allRevealed ? 'revealed' : ''}" onclick="this.classList.toggle('revealed')">${tok.slice(1)}</span>`;
+      }
+      return tok;
+    }
+    return tok;
+  }).join("");
+}
+
+function jumpToCloze(n) {
+  const el = $(`cloze-q-${n}`);
+  if (!el) return;
+  document.querySelectorAll(".cloze-q-card.highlight").forEach(x => x.classList.remove("highlight"));
+  el.classList.add("highlight");
+  el.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function selectCloze(unitId, n, optIdx) {
+  const key = `${unitId}-${n}`;
+  if (clozeAnswers[key]) return;
+  const unit = UNITS.find(u => u.id === unitId);
+  const item = unit.cloze_items.find(it => it.n === n);
+  const selected = item.opts[optIdx];
+  clozeAnswers[key] = { selected, correct: selected === item.ans };
+  renderApp();
+}
+
+function renderTabs() {
+  $("unitTabs").innerHTML = UNITS.map((u, idx) =>
+    `<button class="tab-btn ${idx === currentUnitIdx ? 'active' : ''}" onclick="switchUnit(${idx})">${u.hot ? '🔥 ' : ''}${u.label}</button>`
+  ).join("");
+}
+
+function renderApp() {
+  const unit = UNITS[currentUnitIdx];
+  const tipText = {
+    "exam-cloze": "💡 真题完形模式：点击文中的蓝色题号可快速跳转到下方对应选项；作答后自动填回文中并判分。",
+    "read": "💡 全文精读：点击黄色高亮的重点词汇，底部弹出中文释义。",
+    "cloze-core": "💡 核心词挖空：点击蓝框逐个核对答案。",
+    "cloze-random": "💡 随机完形：随机挖空约 25% 实词，点击蓝框揭晓。",
+    "recite": "💡 背诵模式：仅保留首字母提示，点击蓝框逐词核对。"
+  }[mode];
+
+  let html = `
+    <div class="unit-header">
+      <h1 class="unit-title">${unit.hot ? '🔥 ' : ''}${unit.title}</h1>
+      <p class="unit-meta">${unit.subtitle}</p>
+      <div class="tip-bar">${tipText}</div>
+    </div>
+  `;
+
+  if (mode === "exam-cloze") {
+    let done = 0, ok = 0, bad = 0;
+    unit.cloze_items.forEach(it => {
+      const ua = clozeAnswers[`${unit.id}-${it.n}`];
+      if (ua) { done++; if (ua.correct) ok++; else bad++; }
+    });
+    const acc = done ? Math.round((ok / done) * 100) : 0;
+    html += `
+      <div class="score-bar">
+        <div>本篇进度：<b>${done} / 15</b> &nbsp;|&nbsp; <span class="stat-ok">对 ${ok}</span> &nbsp;|&nbsp; <span class="stat-bad">错 ${bad}</span> &nbsp;|&nbsp; 正确率 <b>${acc}%</b></div>
+        <div style="font-size:0.82rem;color:var(--muted)">与期末真题 15 空 4 选 1 完全同步</div>
+      </div>
+    `;
+  }
+
+  // 在真题完形模式下，只展示包含完形考点的段落范围（与 PDF 真题范围一致），其他模式展示全篇
+  const maxClozePara = unit.id === "u1" ? 17 : (unit.id === "u3" ? 3 : unit.paragraphs.length - 1);
+  const parasToShow = mode === "exam-cloze" ? unit.paragraphs.slice(0, maxClozePara + 1) : unit.paragraphs;
+
+  parasToShow.forEach((p, idx) => {
+    html += `
+      <div class="para-card ${speakingIdx === idx ? 'speaking' : ''}" id="para-${idx}">
+        <div class="para-top">
+          <span class="para-num">Para ${idx + 1}</span>
+          <div class="para-actions">
+            <button onclick="speakPara(${idx})">🔊 朗读</button>
+            ${mode !== "read" && mode !== "exam-cloze" ? `<button onclick="toggleParaReveal(${idx})">👁️ 本段答案</button>` : ""}
+          </div>
+        </div>
+        <p class="en-text" style="--font-size:${fontSize}px">${formatText(p.en, unit, idx)}</p>
+        <p class="zh-text ${showZh ? '' : 'hidden'}">${p.zh}</p>
+      </div>
+    `;
+  });
+
+  if (mode === "exam-cloze") {
+    const letters = ["A", "B", "C", "D"];
+    html += `<div class="cloze-panel"><h2 style="font-size:1.15rem;margin:0 0 12px;">📋 ${unit.label} 完形填空 15 题答题区</h2>`;
+    unit.cloze_items.forEach(it => {
+      const ua = clozeAnswers[`${unit.id}-${it.n}`];
+      html += `
+        <div class="cloze-q-card" id="cloze-q-${it.n}">
+          <div class="cloze-q-head">
+            <span>第 ${it.n} 题 <span style="font-weight:400;color:var(--muted)">(Para ${it.p + 1})</span></span>
+            <span>${ua ? (ua.correct ? '<span class="stat-ok">✅ 正确</span>' : `<span class="stat-bad">❌ 正确答案：${it.ans}</span>`) : (allRevealed ? `<span class="stat-ok">答案：${it.ans}</span>` : '')}</span>
+          </div>
+          <div class="cloze-opts">
+            ${it.opts.map((o, i) => {
+              let cls = "";
+              if (ua) {
+                if (o === it.ans) cls = "correct";
+                else if (o === ua.selected) cls = "wrong";
+              } else if (allRevealed && o === it.ans) {
+                cls = "correct";
+              }
+              return `<button class="c-opt ${cls}" ${ua ? 'disabled' : ''} onclick="selectCloze('${unit.id}', ${it.n}, ${i})"><b>${letters[i]}.</b> ${o}</button>`;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    });
+    html += `</div>`;
+  }
+
+  $("app").innerHTML = html;
+}
+
+function switchUnit(idx) {
+  stopSpeak();
+  currentUnitIdx = idx;
+  allRevealed = false;
+  renderTabs();
+  renderApp();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function toggleParaReveal(idx) {
+  const card = $(`para-${idx}`); if (!card) return;
+  const blanks = card.querySelectorAll(".blank");
+  const hasHidden = Array.from(blanks).some(b => !b.classList.contains("revealed"));
+  blanks.forEach(b => b.classList.toggle("revealed", hasHidden));
+}
+
+function stopSpeak() {
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  speakingIdx = -1;
+  $("speakAllBtn").textContent = "🔊 朗读全文";
+  document.querySelectorAll(".para-card.speaking").forEach(el => el.classList.remove("speaking"));
+}
+
+function speakPara(idx, chain = false) {
+  if (!("speechSynthesis" in window)) { showToast("当前浏览器不支持语音朗读"); return; }
+  window.speechSynthesis.cancel();
+  const unit = UNITS[currentUnitIdx];
+  if (idx >= unit.paragraphs.length) { stopSpeak(); return; }
+  speakingIdx = idx;
+  document.querySelectorAll(".para-card").forEach((el, i) => el.classList.toggle("speaking", i === idx));
+  const utter = new SpeechSynthesisUtterance(unit.paragraphs[idx].en);
+  utter.lang = "en-US";
+  utter.rate = parseFloat($("rateSelect").value);
+  utter.onend = () => { if (chain) speakPara(idx + 1, true); else stopSpeak(); };
+  window.speechSynthesis.speak(utter);
+}
+
+$("modeSelect").addEventListener("change", e => { mode = e.target.value; allRevealed = false; renderApp(); });
+$("toggleZhBtn").addEventListener("click", e => {
+  showZh = !showZh;
+  e.target.textContent = showZh ? "译文：开" : "译文：关";
+  e.target.classList.toggle("active", showZh);
+  document.querySelectorAll(".zh-text").forEach(el => el.classList.toggle("hidden", !showZh));
+});
+$("revealAllBtn").addEventListener("click", () => {
+  allRevealed = !allRevealed;
+  if (mode === "exam-cloze") renderApp();
+  else document.querySelectorAll(".blank").forEach(b => b.classList.toggle("revealed", allRevealed));
+});
+$("resetClozeBtn").addEventListener("click", () => {
+  const uid = UNITS[currentUnitIdx].id;
+  Object.keys(clozeAnswers).forEach(k => { if (k.startsWith(uid + "-")) delete clozeAnswers[k]; });
+  allRevealed = false;
+  renderApp();
+  showToast(`已重置 ${UNITS[currentUnitIdx].label} 完形答题记录！`);
+});
+$("speakAllBtn").addEventListener("click", () => {
+  if (speakingIdx !== -1) stopSpeak();
+  else { $("speakAllBtn").textContent = "⏹️ 停止朗读"; speakPara(0, true); }
+});
+$("fontIncBtn").addEventListener("click", () => { fontSize = Math.min(24, fontSize + 1); renderApp(); });
+$("fontDecBtn").addEventListener("click", () => { fontSize = Math.max(13, fontSize - 1); renderApp(); });
+$("themeBtn").addEventListener("click", e => {
+  document.body.classList.toggle("dark");
+  e.target.textContent = document.body.classList.contains("dark") ? "☀️" : "🌙";
+});
+
+renderTabs();
+renderApp();
+</script>
+</body>
+</html>
