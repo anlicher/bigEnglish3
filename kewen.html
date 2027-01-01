@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>大学英语3 · U1-U5 课文精读与完形背诵神器</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --primary-light: #dbeafe;
+      --accent: #d97706;
+      --accent-bg: #fef3c7;
+      --border: #e5e7eb;
+      --blank-bg: #e0e7ff;
+    }
+    body.dark {
+      --bg: #111827;
+      --card: #1f2937;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --primary: #60a5fa;
+      --primary-light: #1e3a8a;
+      --accent: #fbbf24;
+      --accent-bg: #451a03;
+      --border: #374151;
+      --blank-bg: #312e81;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.8;
+      transition: background 0.25s, color 0.25s;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .header-inner {
+      max-width: 880px;
+      margin: 0 auto;
+    }
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 1.08rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .ctrl-btn, select {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .ctrl-btn:hover { border-color: var(--primary); }
+    .ctrl-btn.active {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    main {
+      max-width: 880px;
+      margin: 20px auto 60px;
+      padding: 0 16px;
+    }
+    .unit-header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 18px;
+    }
+    .unit-title {
+      margin: 0 0 6px;
+      font-size: 1.55rem;
+    }
+    .unit-meta {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin: 0;
+    }
+    .para-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 14px;
+      transition: border-color 0.2s;
+    }
+    .para-card.speaking {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-light);
+    }
+    .para-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .para-num {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .para-actions button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.85rem;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .para-actions button:hover {
+      background: var(--bg);
+      color: var(--primary);
+    }
+    .en-text {
+      font-size: var(--font-size, 17px);
+      line-height: 1.9;
+      margin: 0;
+      letter-spacing: 0.01em;
+    }
+    .zh-text {
+      margin: 10px 0 0;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      color: var(--muted);
+      font-size: 0.93rem;
+      line-height: 1.7;
+    }
+    .zh-text.hidden { display: none; }
+    .kw {
+      background: var(--accent-bg);
+      color: var(--accent);
+      padding: 1px 4px;
+      border-radius: 4px;
+      cursor: pointer;
+      border-bottom: 1px dashed var(--accent);
+      font-weight: 500;
+    }
+    .blank {
+      display: inline-block;
+      min-width: 24px;
+      padding: 0 5px;
+      margin: 0 1px;
+      border-bottom: 2px solid var(--primary);
+      background: var(--blank-bg);
+      color: transparent;
+      border-radius: 4px;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s;
+    }
+    .blank.revealed {
+      color: var(--primary);
+      background: transparent;
+      font-weight: 600;
+    }
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #111827;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s;
+      z-index: 999;
+      max-width: 90vw;
+      text-align: center;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .tip-bar {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="top-row">
+      <div class="brand">📚 大英3 · U1-U5 完整背诵神器</div>
+      <div class="tabs" id="unitTabs"></div>
+    </div>
+    <div class="controls">
+      <select id="modeSelect" title="切换学习模式">
+        <option value="read">📖 精读模式（核心词高亮）</option>
+        <option value="cloze-core">🧩 完形模式（核心词挖空）</option>
+        <option value="cloze-random">🎲 完形模式（随机25%挖空）</option>
+        <option value="recite">🧠 背诵模式（首字母提示）</option>
+      </select>
+      <button class="ctrl-btn active" id="toggleZhBtn">译文：开</button>
+      <button class="ctrl-btn" id="revealAllBtn">👁️ 全部显示/隐藏</button>
+      <button class="ctrl-btn" id="speakAllBtn">🔊 朗读全文</button>
+      <select id="rateSelect" title="朗读语速">
+        <option value="0.85">0.85x 慢速</option>
+        <option value="1" selected>1.0x 正常</option>
+        <option value="1.2">1.2x 快速</option>
+      </select>
+      <button class="ctrl-btn" id="fontDecBtn">A-</button>
+      <button class="ctrl-btn" id="fontIncBtn">A+</button>
+      <button class="ctrl-btn" id="themeBtn">🌙</button>
+    </div>
+  </div>
+</header>
+
+<main id="app"></main>
+<div id="toast"></div>
+
+<script>
+const UNITS = [
+  {
+    id: "u1",
+    label: "Unit 1",
+    title: "Unit 1: Catching Crabs",
+    subtitle: "共 35 段 · 个人成长与人生选择",
+    keywords: {
+      "preceding": "adj. 先前的，在前的",
+      "attendance": "n. 出席，出勤率",
+      "steeply": "adv. 急剧地，陡峭地",
+      "humiliation": "n. 羞辱，丢脸",
+      "fierce": "adj. 激烈的，猛烈的",
+      "mortgage": "n. 抵押贷款，房贷",
+      "promotion": "n. 晋升，升职",
+      "customary": "adj. 习惯的，惯常的",
+      "inevitably": "adv. 不可避免地",
+      "criticize": "v. 批评，指责",
+      "assumed": "v. 假定，以为",
+      "hesitated": "v. 犹豫，踌躇",
+      "instinctively": "adv. 本能地",
+      "braced": "v. 做好准备（应对困难）",
+      "resistance": "n. 抵制，反对",
+      "dismiss": "v. 不予考虑，轻视",
+      "impulsive": "adj. 冲动的",
+      "moored": "v. 停泊，系泊",
+      "estuary": "n. 河口，江口",
+      "hauled": "v. 拖，拉，拽",
+      "fascinated": "v. 使着迷",
+      "obvious": "adj. 明显的",
+      "bothered": "v. 费心（couldn't be bothered 懒得）",
+      "brimming": "v. 满溢，充满（brimming with）",
+      "lengthy": "adj. 漫长的",
+      "acceptance": "n. 接受，认同",
+      "clarity": "n. 清晰，明确",
+      "contented": "adj. 满足的，满意的"
+    },
+    paragraphs: [
+      { en: "In the fall of our final year at college, our mood changed. The idle days and relaxed atmosphere of the preceding summer semester had disappeared. We all started to get our heads down, studying late, and attendance at classes rose steeply again. We all sensed we were coming to the end of our stay here. We realized we would never get a chance like this again, and we became determined not to waste it. We knew that any errors at this stage would be costly. Most important of course were the final exams in April and May in the following year. No one wanted the humiliation of finishing last in class, so peer pressure to succeed was fierce. Libraries were even standing room only until the early hours of the morning.", zh: "在大学最后一年的秋天，我们的心境变了。之前夏季学期那种悠闲的日子和轻松的氛围已经消失不见。我们都开始埋头苦读、学到深夜，课堂出勤率也再次急剧上升。我们都感觉到，在这里的时光即将走到尽头。我们意识到以后再也不会有这样的机会了，于是下定决心不再虚度光阴。我们知道在这个阶段犯任何错误都会付出惨重代价。当然，最重要的是次年四五月间的期末考试。没人想承受全班垫底的羞辱，因此同辈之间追求成功的压力非常激烈。图书馆甚至直到凌晨都座无虚席，连站的地方都没有。" },
+      { en: "But there was something else. At the back of everyone’s mind was what we would do when we left university in a few months. Most people were looking either to continue their studies, or to find a white-collar job in a bank or local government, or anything which would pay them enough to secure a comfortable life in their early twenties, and then settle down with a family, a mortgage, and some hope of promotion.", zh: "但还有另一件事。每个人心里都在琢磨，几个月后离开大学该做什么。大多数人要么打算继续深造，要么想在银行或地方政府找一份白领工作，或者随便找份能让他们在二十出头就过上安逸生活的工作，然后成家立业、背上房贷，并怀揣着一点升职的希望安顿下来。" },
+      { en: "During my customary visit home for Thanksgiving, inevitably my brothers and sisters kept asking me what I was planning to do. I thought they’d probably criticize me for my plans, so I told them what everyone else was thinking of doing.", zh: "在感恩节照例回家探亲期间，我的兄弟姐妹们不可避免地一直问我有什么打算。我觉得他们可能会批评我的计划，于是就把其他人都想做的事告诉了他们。" },
+      { en: "My father was watching me but saying nothing. Late in the evening, he invited me to his study and poured us a drink.", zh: "父亲一直看着我，却一言不发。深夜，他叫我进他的书房，给我们俩倒了杯酒。" },
+      { en: "“So?” he said.", zh: "“说吧？”他开口道。" },
+      { en: "“Er … so what?”", zh: "“呃……说什么？”" },
+      { en: "“So what do you really want to do?” he asked.", zh: "“你到底真正想做什么？”他问道。" },
+      { en: "My father was a lawyer, and I had always assumed he wanted me to go to law school, and follow his path through life. So I hesitated.", zh: "父亲是一名律师，我一直以为他希望我去读法学院，沿着他的人生道路走下去。所以我犹豫了。" },
+      { en: "Then I replied, “I want to travel, and I want to be a writer.”", zh: "随后我回答说：“我想去旅行，我想当一名作家。”" },
+      { en: "This was not the answer I thought he would expect. Travel? Where? A writer? About what? I instinctively braced myself for some resistance to the idea. I was certain he would dismiss it as impulsive.", zh: "这不是我认为他会期待的答案。旅行？去哪儿？作家？写什么？我本能地做好了迎接反对意见的心理准备。我确信他会觉得这个想法太冲动而一口否决。" },
+      { en: "There was a long silence.", zh: "一阵漫长的沉默。" },
+      { en: "“Interesting idea,” he said finally.", zh: "“有意思的想法，”他终于说道。" },
+      { en: "There was another long silence.", zh: "又是一阵漫长的沉默。" },
+      { en: "“I kind of wish I’d done that when I was your age.”", zh: "“我倒有点希望自己在你这个年纪时也这么做过。”" },
+      { en: "I waited.", zh: "我静静等着。" },
+      { en: "“You have plenty of time. You don’t need to go immediately into a career which pays well. You need to find out what you really enjoy now, because if you don’t, you won’t be happy later.”", zh: "“你还有大把的时间。你不需要立刻投身于一份高薪职业。你现在需要弄清楚自己真正喜欢什么，因为如果现在不弄清楚，以后你不会快乐的。”" },
+      { en: "“So how do I do this?”", zh: "“那我该怎么做呢？”" },
+      { en: "He thought for a moment. Then he said, “Look, it’s late. Let’s take the boat out tomorrow morning, just you and me. Maybe we can catch some crabs for dinner, and we can talk more.”", zh: "他想了一会儿，然后说：“听着，时间不早了。明早咱们俩开船出海，就你和我。说不定还能抓些螃蟹当晚餐，咱们到时候再多聊聊。”" },
+      { en: "It was a small motorboat, moored 10 minutes away, and my father had owned it for years. Early the next morning we set off along the estuary.", zh: "那是一艘小摩托艇，停泊在离家10分钟路程的地方，父亲已经拥有它很多年了。第二天一大早，我们沿着河口出发了。" },
+      { en: "There was no surf on the coastal waters at that time of day, so it was a smooth half-hour ride. “Let’s see if we get lucky,” he said, picking up a mesh basket with a rope attached and throwing it into the sea.", zh: "一天中的那个时候，近海没有海浪，因此半小时的航程非常平稳。“看看咱们运气怎么样，”他说着，拿起一个系着绳子的网篮扔进了海里。" },
+      { en: "We waited a while, then my father stood up and said, “Give me a hand with this,” and we hauled up the crab cage onto the deck.", zh: "我们等了一会儿，然后父亲站起来说：“过来帮我一把。”我们一起把蟹笼拉上了甲板。" },
+      { en: "Crabs fascinated me. They were so easy to catch. It wasn’t just that they crawled into such an obvious trap, but it seemed as if they couldn’t be bothered to crawl out again even when you took the lid off.", zh: "螃蟹让我很着迷。它们太容易抓了。不仅因为它们会爬进这么明显的陷阱，而且就算你把盖子拿掉，它们似乎也懒得再爬出来。" },
+      { en: "The cage was brimming with dozens of crabs piled high on top of each other. “Why don’t they try to escape?” I wondered aloud to my father.", zh: "笼子里装满了密密麻麻叠在一起的几十只螃蟹。“它们为什么不试着逃跑呢？”我大声向父亲发问。" },
+      { en: "“Just watch them for a moment. Look at that one, there! He’s trying to climb out, but every time the other crabs pull him back in,” said my father.", zh: "“先看它们一会儿。看那一只，就在那儿！它正试图爬出去，但每次其他螃蟹都会把它拽回来，”父亲说。" },
+      { en: "As we watched, the crab climbed up the mesh toward the lid, but just as it reached the top, one of its fellow crabs reached out and pulled it back. Several times the crab tried to escape, without luck.", zh: "在我们注视下，那只螃蟹顺着网壁朝盖子爬去，但就在它快到顶部时，一只同伴伸出钳子把它拉了回去。那只螃蟹试着逃跑了好几次，都没能成功。" },
+      { en: "“Now watch!” said my father. “He’s starting to get bored with this game.”", zh: "“现在看！”父亲说，“它开始厌倦这场游戏了。”" },
+      { en: "Not only did the crab give up its lengthy struggle to escape, but it actually began to help stop other crabs from trying to escape. This was a signal of his acceptance of the easy way of life.", zh: "这只螃蟹不仅放弃了漫长的逃生挣扎，甚至开始帮着阻止其他螃蟹逃跑。这是一个信号，表明它已经接受了这种安于现状的生活方式。" },
+      { en: "Suddenly, I got my father’s point. He looked at me. “Don’t get pulled back by the others,” he said. “Spend some time figuring out who you are and what you want in life. Think about what really interests you and what skills you have. Try to have some clarity about where you want to live, where you want to go, and how you want to work. And if you can’t answer these questions now, then take some time to find out. Because if you don’t, you’ll never be happy and contented.”", zh: "突然间，我明白了父亲的意思。他看着我说：“别被其他人拽回去。花些时间弄清楚你是谁、你这辈子想要什么。想想什么真正让你感兴趣，你又拥有什么技能。试着对自己想住在哪里、想去哪里、想以何种方式工作有个清晰的认识。如果现在回答不了这些问题，那就花时间去寻找答案。因为如果不这样做，你永远不会真正感到快乐和满足。”" },
+      { en: "He paused.", zh: "他停顿了一下。" },
+      { en: "“So you want to travel?” he asked.", zh: "“所以你想去旅行？”他问。" },
+      { en: "“Yes,” I replied.", zh: "“是的，”我回答。" },
+      { en: "“Better get you a passport. And you want to be a writer?”", zh: "“那最好先去办本护照。而且你想当作家？”" },
+      { en: "“I think so.”", zh: "“我想是的。”" },
+      { en: "“Interesting choice. We’ve never had a writer in the family,” he said.", zh: "“很有意思的选择。咱们家还从来没出过作家呢，”他说。" },
+      { en: "My father started the motor and we set off back home.", zh: "父亲发动了引擎，我们启程回家。" }
+    ]
+  },
+  {
+    id: "u2",
+    label: "Unit 2",
+    title: "Unit 2: Life in the lanes",
+    subtitle: "共 8 段 · 上海弄堂里的石库门生活",
+    keywords: {
+      "daunting": "adj. 令人畏惧的，艰巨的",
+      "blend": "n. 融合，混合",
+      "renovated": "adj./v. 翻新的，整修的",
+      "opt": "v. 选择（opt for）",
+      "presence": "n. 存在，出现",
+      "architectural": "adj. 建筑学的，建筑风格的",
+      "elements": "n. 元素，要素",
+      "dense": "adj. 密集的，稠密的",
+      "accommodation": "n. 住处，住宿",
+      "insight": "n. 洞察，深入了解",
+      "subtropical": "adj. 亚热带的",
+      "humid": "adj. 潮湿的，湿热的",
+      "hustle": "n. 喧嚣（hustle and bustle）",
+      "bustle": "n. 熙攘，忙碌",
+      "chaos": "n. 混乱，喧闹",
+      "thoroughfares": "n. 大道，主干道",
+      "residents": "n. 居民",
+      "connections": "n. 联系，人际关系",
+      "community": "n. 社区，群体",
+      "consisted": "v. 组成（consist of）",
+      "retirement": "n. 退休，退休生活",
+      "strolled": "v. 散步，闲逛",
+      "dialect": "n. 方言",
+      "exchanges": "n. 交流，交谈",
+      "witnessed": "v. 目睹，见证",
+      "expressive": "adj. 富有表现力的",
+      "fragrant": "adj. 芳香的，香味扑鼻的",
+      "digestion": "n. 消化",
+      "dizzying": "adj. 令人眼花缭乱的",
+      "unfold": "v. 展开，打开",
+      "intimate": "adj. 亲密的，温馨的",
+      "richness": "n. 丰富性，丰厚",
+      "intrinsic": "adj. 固有的，内在的"
+    },
+    paragraphs: [
+      { en: "Finding somewhere to live as a newcomer to Shanghai can be a daunting task, as the city has many options to offer. Here, tourists can find the perfect blend of modernity and tradition. You can choose to live in a tall building with newly renovated modern flats, or you can opt for a place that speaks from Shanghai’s past. As a writer wishing to record the lives of ordinary Chinese people, what makes Shanghai unique to me is the presence of the old lane houses.", zh: "作为初来上海的新人，找个住处可能是件令人望而生畏的任务，因为这座城市提供的选择实在太多了。在这里，游客可以找到现代与传统的完美融合。你可以选择住在装潢一新的高层现代公寓里，也可以选择一个诉说着上海过往的地方。作为一名希望记录普通中国人生活的作家，对我而言，让上海显得独一无二的正是那些老式弄堂住宅。" },
+      { en: "These lane houses are called shikumen. They represent a traditional Shanghainese architectural style which combines Western and Chinese elements. Shikumen are arranged into a dense network of alleys, called longtang, where one could get lost. This traditional style of accommodation once was said to house about 60 percent of Shanghai’s downtown population. It now acts as an insight into Chinese culture.", zh: "这些弄堂住宅被称为“石库门”。它们代表了一种中西合璧的上海传统建筑风格。石库门排列成密集的巷道网络，称为“弄堂”，人在里面很容易迷路。据说这种传统居所曾容纳了上海约60%的市中心人口。如今，它成了深入了解中国文化的一扇窗口。" },
+      { en: "When I first arrived in Shanghai for a five-month stay in last August, I found myself particularly drawn to the lanes. I was greeted by subtropical weather, humid and hot, the likes of which I had never before experienced in the U.K. Tucked away from the hustle and bustle of the busy streets, the lanes allowed me to find some calm just a few steps away from the chaos of the main thoroughfares. The lanes also gave me a chance to observe the daily lives of the local residents, and provided me with a fascinating insight into the importance of human connections.", zh: "去年八月我初到上海准备居住五个月时，就发现自己特别被这些弄堂吸引。迎接我的是湿热的亚热带天气，这是我在英国从未体验过的。藏身于繁忙街道的喧嚣之外，只需离开嘈杂的主干道几步远，弄堂就能让我寻得一丝宁静。弄堂也给了我观察当地居民日常生活的机会，让我对人与人之间联系的重要性有了迷人而深刻的领悟。" },
+      { en: "My favourite aspect of life in the lanes was the community spirit. Many of my neighbours seemed to spend most of their days moving around and doing various things in the lane, whether it be hanging laundry, chopping vegetables, or just having a chat – it was all done outside their front doors.", zh: "弄堂生活里我最喜欢的部分是那种社区精神。我的许多邻居似乎一天中大部分时间都在弄堂里走动、忙活各种事情，无论是晾晒衣服、切菜，还是仅仅聊聊天——全都在自家前门外完成。" },
+      { en: "My neighbours consisted mainly of people over 70 years old, all of whom seemed to be happily enjoying a quiet retirement in the lane. One resident was nearing 100. Despite her age, she still strolled around the lane daily, feeding the cats and smiling pleasantly. She informed me she was born in the lane and was curious to ask me lots of questions. Where am I from? What do I do? Have I eaten yet? Am I used to Chinese food? Though we didn’t speak the same language, her young great-granddaughter would often translate my answers from English to the Shanghai dialect and I enjoyed these unique exchanges. I was fascinated to think of the long and rich life my neighbour had experienced growing up in Shanghai, along with the vast changes to the city she would have witnessed. She was also fascinated to learn more about my culture. We talked about the various people who had passed through the lane during her lifetime.", zh: "我的邻居主要是70岁以上的老人，他们似乎都在弄堂里愉快地享受着宁静的退休生活。有一位居民快100岁了。尽管年事已高，她依然每天在弄堂里散步，喂喂猫，脸上挂着和蔼的笑容。她告诉我她就出生在这条弄堂里，还好奇地问了我许多问题：我从哪儿来？我是做什么的？吃过饭没有？吃得惯中餐吗？虽然我们语言不通，但她年幼的重孙女经常把我的回答从英语翻译成上海话，我很享受这些独特的交流。一想到这位邻居在上海成长所经历的漫长而丰富的人生，以及她所见证的这座城市的巨变，我就心生敬佩。她也非常有兴趣了解更多关于我所在文化的事情。我们聊起了她一生中曾经过这条弄堂的形形色色的人。" },
+      { en: "Life in the lane provided such a rich insight into Chinese culture. In the mornings, another neighbour, an elderly man, would sit outside his front door on a small bamboo chair and play the pipa. This is a traditional Chinese musical instrument, which is stringed and has a pear-shaped wooden body. It was amazing to hear the lively and expressive tunes. Other residents would get together in the afternoon to wash and prepare their vegetables and meat for the evening meal while chatting away. Every day around 6 p.m. they would begin cooking, and delicious fragrant smells of garlic, ginger, and chili would travel across the lane. Once dinnertime had ended, they would leave rice and small pieces of meat for the cats outside their doors before beginning a slow walk to aid digestion.", zh: "弄堂生活为了解中国文化提供了如此丰富的视角。每天早晨，另一位老爷爷邻居会坐在自家门前的小竹椅上弹琵琶。这是一种中国传统弦乐器，有着梨形的木质琴身。听着那生动而富有表现力的曲调真是太美妙了。下午，其他居民会聚在一起，一边闲聊一边为晚餐洗菜切肉。每天傍晚6点左右，他们就开始做饭，大蒜、生姜和辣椒诱人的香气会飘遍整条弄堂。晚饭一结束，他们会在门外给猫咪留些米饭和碎肉，然后开始慢慢散步以助消化。" },
+      { en: "I was often attracted by the dizzying variety of laundry hanging from the washing lines. I observed that on warm, sunny days, the lane would quickly become full of colour, in the form of drying clothes and bed sheets. Every door in the lane was surrounded by blooming green plants. Neighbours would unfold chairs and sit outside their doors, drinking green tea and people watching.", zh: "晾衣绳上令人眼花缭乱的各式衣物常常吸引着我的目光。我注意到，在温暖晴朗的日子里，晾晒的衣服和床单很快就会让整条弄堂变得五彩缤纷。弄堂里的每一扇门周围都簇拥着茂盛的绿植。邻居们会支起折叠椅坐在门外，喝着绿茶，看着来往的行人。" },
+      { en: "Each lane in Shanghai feels so intimate. Each is a tiny neighbourhood that represents a very personal story of China. As a foreign tourist, the unique experience of living in a lane allowed me to get closer to the richness of the local culture. Every time I stepped into my lane, the huge city suddenly felt like a tiny village where everyone knew each other. Living in the lane for a few months taught me about the strong sense of community that is so intrinsic to Chinese society. On a simple level, I also learned that pleasure can be found in the small things in life: food, people, and sunshine.", zh: "上海的每一条弄堂都让人感到如此亲切温馨。每一条都是一个微小的邻里社区，代表着一个非常私人的中国故事。作为一名外国游客，居住在弄堂里的独特经历让我得以更贴近当地文化的丰厚底蕴。每次踏进我的弄堂，这座庞大的都市就突然变成了一个人人都互相认识的小村庄。在弄堂里住了几个月，让我体会到了中国社会固有的一种强烈的社区归属感。从简单的层面来说，我也明白了快乐就藏在生活的细微之处：美食、人情与阳光。" }
+    ]
+  },
+  {
+    id: "u3",
+    label: "Unit 3",
+    title: "Unit 3: Is social media good for us?",
+    subtitle: "共 8 段 · 社交媒体的利弊与社会资本",
+    keywords: {
+      "cementing": "v. 巩固，加强",
+      "inauthentic": "adj. 不真实的，虚假的",
+      "bombarded": "v. 轰炸，源源不断地向……提供",
+      "inferior": "adj. 较差的，低人一等的",
+      "crafted": "v./adj. 精心打造的",
+      "anonymously": "adv. 匿名地",
+      "malicious": "adj. 恶意的，恶毒的",
+      "disrupting": "v. 扰乱，破坏",
+      "provoking": "v. 挑起，激怒",
+      "cyberbullying": "n. 网络霸凌",
+      "beneficial": "adj. 有益的，有利的",
+      "sociology": "n. 社会学",
+      "interpersonal": "adj. 人际的",
+      "acquaintances": "n. 熟人，相识的人",
+      "innovative": "adj. 创新的",
+      "ephemeral": "adj. 短暂的，转瞬即逝的",
+      "statistical": "adj. 统计学的",
+      "relevant": "adj. 相关的",
+      "enlightening": "adj. 有启发性的",
+      "collaborate": "v. 合作，协作",
+      "drought": "n. 干旱",
+      "overwhelming": "adj. 压倒性的，势不可挡的",
+      "equivalent": "n./adj. 等价物，相等的",
+      "initiative": "n. 倡议，举措",
+      "significant": "adj. 重大的，显著的",
+      "intent": "n. 意图，目的",
+      "disrupt": "v. 破坏，扰乱",
+      "collaborative": "adj. 协作的，合作的",
+      "literate": "adj. 有文化素养的，懂……的",
+      "canvas": "n. 画布"
+    },
+    paragraphs: [
+      { en: "Nowadays, it seems that many people are constantly scrolling through social media feeds when they are at home with family or out with friends. There is an argument that social media, rather than cementing our relationships, is actually driving us apart. Is that true?", zh: "如今，似乎许多人在家陪家人或外出见朋友时，总是在不停地刷社交媒体动态。有一种观点认为，社交媒体非但没有巩固我们的关系，反而把我们推得越来越远。真是这样吗？" },
+      { en: "Well, some people consider that social media is somewhat replacing our close friendships with unreal and inauthentic relationships. Our growing lists of friends on social media often include people we barely know. But we are bombarded with news about their lives, the details of which usually show their finest moments. This often makes us feel uneasy, because we worry that our lives are inferior as we compare them to others’. When I’m scrolling through the carefully crafted identities of people I follow on social networking sites, it’s not uncommon for me to start having doubts about my attractiveness, job, experiences, and even my family and friends. It can be a negative experience, resulting in low self-esteem.", zh: "嗯，有些人认为社交媒体在某种程度上正用不真实、虚假的关系取代我们亲密的友谊。我们在社交媒体上不断增长的好友列表里，往往包含很多我们几乎不认识的人。但我们却不断被他们生活的消息轰炸，而这些细节通常只展示他们最光鲜的时刻。这常常让我们感到不安，因为在与他人比较时，我们会担心自己的生活不如别人。当我浏览社交网站上关注的人精心打造的个人形象时，我常常会开始怀疑自己的吸引力、工作、经历，甚至家人和朋友。这可能是一种负面体验，导致自卑。" },
+      { en: "Another concern is that social media gives people platforms to share their opinions anonymously, sometimes spreading hurt. Internet trolls post malicious and often fake information, with the intention of hurting and disrupting online communities, or provoking hate campaigns. Cyberbullying is also a growing concern for young people, which has, in some cases, led to severe consequences.", zh: "另一个担忧是，社交媒体为人们提供了匿名发表观点的平台，有时会传播伤害。网络喷子发布恶意且往往虚假的信息，意图伤害和破坏网络社区，或挑起仇恨运动。网络霸凌也日益成为年轻人面临的担忧，在某些情况下已经导致了严重后果。" },
+      { en: "However, there is growing scientific evidence that social media can actually be beneficial for us. There are studies revealing the relationship between social networking sites and a concept called “social capital,” a term from sociology. It involves the potential of individuals to secure benefits and invent solutions to problems through membership in social networks. For instance, having social capital means your neighbors might help dig you out of a snowdrift or a group of friends provide you with emotional support. The idea behind the relationship between social media and social capital is that communication of all forms helps build interpersonal relationships. Face-to-face communication is common for very close relationships, such as those we have with our parents or best friends. Social media, however, helps the establishment of relationships with people with whom we have weak ties, like colleagues or casual acquaintances. This is important because although we may not be close to these people, they can provide us with useful information, innovative ideas, and future opportunities.", zh: "然而，越来越多的科学证据表明，社交媒体实际上对我们是有益的。有研究揭示了社交网站与社会学中一个名为“社会资本”的概念之间的关系。它涉及个人通过加入社交网络来获取利益和找到问题解决方案的潜力。例如，拥有社会资本意味着你的邻居可能会帮你把陷在雪堆里的车挖出来，或者一群朋友为你提供情感支持。社交媒体与社会资本之间关系背后的理念是：各种形式的沟通都有助于建立人际关系。面对面交流常见于非常亲密的关系，比如我们与父母或挚友的关系。然而，社交媒体有助于与我们关系较弱的人（如同事或点头之交）建立联系。这一点很重要，因为尽管我们可能与这些人并不亲密，但他们能为我们提供有用的信息、创新的想法和未来的机会。" },
+      { en: "Even ephemeral relationships can be unexpectedly powerful sometimes. There are sites that connect neighbors together. For example, people can share up-to-date local information about cleaners, gardeners, or other service providers. There are also sites where college students share knowledge, asking and answering each other’s questions. You may spend weeks on a statistical problem, consulting textbooks and lecture notes, but still not figure it out. Finally, you post your problem on a site, with slim hopes of getting any relevant feedback. Minutes later, however, you are amazed as someone you don’t know and will probably never meet gives you an enlightening piece of advice that helps you solve the problem.", zh: "即使是短暂的关系，有时也能发挥意想不到的强大作用。有些网站把邻居联系在一起。例如，人们可以分享关于清洁工、园丁或其他服务提供商的最新本地信息。还有些网站供大学生分享知识、互相提问和解答。你可能在一道统计学难题上花了好几周，查阅教科书和课堂笔记，却依然解不出来。最后，你抱着微乎其微的希望把问题发到网站上，期待能得到一点相关反馈。然而几分钟后，你会惊讶地发现，一个你素不相识、可能永远不会见面的人给了你一条富有启发性的建议，帮你解决了难题。" },
+      { en: "Social media also makes it easier to collaborate. It can bring together like-minded people with a common aim or purpose. For example, when Kenya was suffering from a severe drought and thousands of people were dying, a Kenyan television journalist called for aid via social media sites, alongside traditional forms of media. The reaction was swift and overwhelming, with the equivalent of about 10 million dollars collected within just two weeks.", zh: "社交媒体也让合作变得更加容易。它能把志同道合、有着共同目标的人聚集在一起。例如，当肯尼亚遭遇严重干旱、成千上万人濒临死亡时，一位肯尼亚电视记者借助社交媒体网站和传统媒体呼吁援助。反响迅速而热烈，短短两周内就筹集到了相当于约1000万美元的善款。" },
+      { en: "The Kenyans for Kenya initiative marked the first time that ordinary people in Africa worked together in this way to save lives. So how did the social media posts initiate such an impressive response? Well, we should not think of social media as just one thing. There are different kinds of applications that are all linked together to enable people to communicate. Each of these applications has a variety of tools that let people interact in different ways. When a celebrity posts a picture, there may be thousands of shares, likes, comments, and so on. That is a sign of a community forming around this particular person. When someone has millions of followers, their influence can become significant.", zh: "“肯尼亚人援助肯尼亚”倡议标志着非洲普通民众首次以这种方式携手拯救生命。那么，社交媒体帖子是如何引发如此令人印象深刻的反响的呢？其实，我们不应把社交媒体仅仅看作单一事物。有各种不同的应用程序相互连接，让人们能够交流。每个应用程序都有多种工具，让人们以不同方式互动。当一位名人发布一张照片时，可能会有成千上万次的转发、点赞、评论等等。这就是围绕这个特定人物形成社区的标志。当某人拥有数百万粉丝时，其影响力就会变得非常巨大。" },
+      { en: "So is social media good for us? The answer is that it can be – if used with positive intent. Although social media can disrupt relationships and cause upset, it can also be used as a collaborative tool to do good, given its reach and influence. Many feel that to ensure this, we must become more literate in social media. People, especially the younger generations, tend to assume that they’re born knowing how to use social media. Actually, we should teach social media skills and not wait for people to get into trouble while they figure things out themselves. After all, how we see social media and how we decide to use it is the key. Social media is a blank canvas, and we are the ones painting on it.", zh: "那么社交媒体对我们有益吗？答案是可以有益——只要怀着积极的意图去使用。尽管社交媒体可能破坏人际关系并造成困扰，但鉴于其覆盖面和影响力，它也可以被用作行善的协作工具。许多人认为，为了确保这一点，我们必须提高社交媒体素养。人们，尤其是年轻一代，往往以为自己天生就懂得如何使用社交媒体。实际上，我们应该教授社交媒体使用技能，而不是等人们在自己摸索的过程中陷入麻烦。归根结底，我们如何看待社交媒体以及决定如何使用它才是关键。社交媒体是一张空白画布，而在上面作画的是我们自己。" }
+    ]
+  },
+  {
+    id: "u4",
+    label: "Unit 4",
+    title: "Unit 4: The beautiful blue Danube",
+    subtitle: "共 9 段 · 维也纳与《蓝色多瑙河》",
+    keywords: {
+      "summarizes": "v. 总结，概括",
+      "longing": "n. 渴望，向往",
+      "evokes": "v. 唤起，引起",
+      "magnificent": "adj. 宏伟的，壮丽的",
+      "masterpiece": "n. 杰作，代表作",
+      "anthem": "n. 国歌，赞歌",
+      "recognizable": "adj. 容易认出的，可辨认的",
+      "commissioned": "v. 委托创作",
+      "commitments": "n. 承诺，事务",
+      "crushed": "v. 摧毁，压垮",
+      "attachment": "n. 依恋，深厚感情",
+      "mediocre": "adj. 平庸的，普通的",
+      "orchestral": "adj. 管弦乐的",
+      "sensation": "n. 轰动，引起轰动的事物",
+      "catchiest": "adj. 最朗朗上口的",
+      "carefree": "adj. 无忧无虑的",
+      "enduring": "adj. 持久的，经久不衰的",
+      "invariably": "adv. 总是，不变地",
+      "rival": "v. 与……匹敌，比得上",
+      "flocked": "v. 蜂拥而至，聚集",
+      "prestigious": "adj. 有声望的，著名的",
+      "remarkable": "adj. 非凡的，卓越的",
+      "aristocratic": "adj. 贵族的",
+      "atmospheric": "adj. 富有情调的，有氛围的",
+      "inspiration": "n. 灵感",
+      "captivated": "v. 迷住，吸引",
+      "motivated": "v. 激励，促使",
+      "legacy": "n. 遗产，传统",
+      "venues": "n. 场馆，演出场所",
+      "glorious": "adj. 辉煌的，光荣的",
+      "unmissable": "adj. 不容错过的"
+    },
+    paragraphs: [
+      { en: "“Vienna, Vienna, you alone will always be the city of my dreams …” The famous song perfectly summarizes the longing to visit this most musical of cities that is felt by so many. To music lovers, merely hearing the name of the city evokes the melodies of waltzes, the best known of which is surely “The Blue Danube,” composed by Vienna’s favorite musical son, Johann Strauss the Younger.", zh: "“维也纳，维也纳，唯有你永远是我梦中的城市……”这首名曲完美概括了无数人对造访这座最具音乐气息的城市的向往。对音乐爱好者来说，仅仅听到这座城市的名字，就会唤起华尔兹的旋律，其中最著名的无疑是维也纳最受喜爱的音乐之子——小约翰·施特劳斯创作的《蓝色多瑙河》。" },
+      { en: "Today, Strauss’s magnificent work is regarded as a masterpiece of Western classical music. It is an unofficial national anthem in Austria and always marks the conclusion of the Vienna New Year’s Concert. For people across the world, even those of us with no interest in this style of music, its rhythm is instantly recognizable. However, few of us have heard the piece as it was originally intended.", zh: "今天，施特劳斯这部宏伟的作品被视为西方古典音乐的杰作。它是奥地利的非官方国歌，总是作为维也纳新年音乐会的压轴曲目。对世界各地的人们来说，哪怕是对这种风格音乐毫无兴趣的人，也能瞬间认出它的旋律节奏。然而，我们中很少有人听过它最初设想的版本。" },
+      { en: "Strauss was commissioned to write a choral work by the Vienna Men’s Choral Society in 1865, but the composer couldn’t start work because of other commitments. The next year, following an Austrian military defeat that had crushed the spirits of the Viennese, Strauss decided to complete the commission and create a song to improve the country’s mood. Born in one of Vienna’s suburbs, Strauss had always loved his city and its river, the Danube. He wanted to create a musical piece expressing his attachment to them and took his work’s title from a line in a poem: “By the Danube, beautiful blue Danube.”", zh: "1865年，施特劳斯受维也纳男声合唱协会委托创作一部合唱作品，但由于事务缠身，他一直未能动笔。次年，奥地利遭遇军事失败，维也纳人的士气大受打击，施特劳斯决定完成这项委托，创作一首提振国家士气的歌曲。出生在维也纳郊区的施特劳斯一直深爱着他的城市和流经这里的多瑙河。他想创作一首表达对它们深厚感情的乐曲，并从一句诗中取了标题：“在多瑙河畔，美丽的蓝色多瑙河。”" },
+      { en: "When “The Blue Danube” was first presented as a choral piece with singable words in February 1867, the audience showed little interest in it, possibly due to the mediocre lyrics. But when Strauss adapted it into an orchestral version and introduced it to the world later that year in Paris, it caused a sensation.", zh: "1867年2月，《蓝色多瑙河》作为配词合唱曲首次亮相时，观众兴致寥寥，或许是因为歌词平庸。但同年晚些时候，施特劳斯将其改编为管弦乐版本并在巴黎向世界推出后，立刻引起了轰动。" },
+      { en: "The tune’s joyful melody, possibly the catchiest piece of classical music ever written, won over the public. It captured the carefree personality of Vienna. Since then, it has become a famous part of Austrian musical history and an enduring symbol of Vienna. The music remains deeply rooted in Viennese life and invariably features in any classical musical performance in the city. As the chimes of midnight fade away on New Year’s Day across Austria’s capital, the opening notes of “The Blue Danube” echo across squares and courtyards as people prepare to dance in the new year.", zh: "这首曲子欢快的旋律——或许是有史以来最朗朗上口的古典音乐——征服了大众。它捕捉到了维也纳无忧无虑的城市性格。自此，它成为奥地利音乐史上著名的一部分，也是维也纳经久不衰的象征。这首乐曲深深植根于维也纳人的生活中，并且毫无例外地出现在这座城市的每一场古典音乐演出中。当新年午夜的钟声在奥地利首都渐渐消散，《蓝色多瑙河》的开篇音符便回荡在广场和庭院之间，人们随之翩翩起舞迎接新年。" },
+      { en: "However, it is not the only musical piece that people associate with Vienna. The city also has a rich and productive musical history that few others can rival. Classical music is so strongly related to Vienna because of its status as a musical hub in Europe in the 18th and 19th centuries. Many famous composers and musicians flocked to the city at this time in order to build their reputations and learn from other masters, leading this era to be known as the Viennese Classical Period. Besides Strauss, Beethoven, Mozart, and Haydn are the most prestigious of the many composers who lived in the city and composed many of their remarkable works there, strengthening Vienna’s reputation as a classical music hot spot.", zh: "然而，这并不是人们与维也纳联系在一起的唯一乐曲。这座城市还拥有几乎无可匹敌的丰富而高产的音乐历史。古典音乐与维也纳如此紧密相连，是因为它在18和19世纪曾是欧洲的音乐中心。当时许多著名作曲家和音乐家蜂拥至此，以建立声誉并向其他大师学习，这一时期因此被称为“维也纳古典乐派时期”。除了施特劳斯，贝多芬、莫扎特和海顿也是众多曾在此居住并创作了无数非凡作品的作曲家中最负盛名的几位，这进一步巩固了维也纳作为古典音乐圣地的声誉。" },
+      { en: "It is worth attempting to understand why Vienna became such a center of classical music in the first place. Its political influence may have played a role, as it was the capital of the Austro-Hungarian Empire from 1867 and of the Austrian Empire before that. The city’s well-informed and educated audiences may also have contributed to its success, as members of the aristocratic court of the time saw it as their duty to encourage and support musicians.", zh: "探究维也纳最初为何能成为这样的古典音乐中心颇具意义。它的政治影响力可能起了一定作用，因为自1867年起它是奥匈帝国的首都，而在此之前是奥地利帝国的首都。这座城市见多识广、受过良好教育的听众也可能促成了它的成功，因为当时的贵族宫廷成员将鼓励和支持音乐家视为自己的职责。" },
+      { en: "Vienna’s social atmosphere also had a significant effect on the musicians there. The composer Schubert, for example, was part of a group that met in the city’s atmospheric cafés to discuss art and music. Brahms was influenced by the folk music in local coffee houses. In addition, Vienna’s unique setting served as a source of inspiration for its creative people. Surrounded by hills and decorated with parks, the city captivated many artists with its natural charm. The scenery had an emotional influence that further motivated the famous composers to create their masterpieces.", zh: "维也纳的社会氛围也对那里的音乐家产生了重要影响。例如，作曲家舒伯特曾是一个小团体的成员，他们常在城里富有情调的咖啡馆聚会，探讨艺术和音乐。勃拉姆斯则受到当地咖啡馆里民间音乐的熏陶。此外，维也纳独特的自然环境也为其富有创造力的人们提供了灵感源泉。群山环抱、公园点缀，这座城市以自然魅力迷住了许多艺术家。这里的风景带来了情感上的触动，进一步激励著名作曲家们创作出传世杰作。" },
+      { en: "Today, visitors to Vienna can enjoy its musical legacy by taking in a concert at one of the numerous music venues both traditional and modern. Every night, musical performances take place at a great many stages across the city, delighting listeners and allowing them to remember the glorious age of classical music. Crowds of tourists are drawn to this center of culture, many of them music lovers. For them, the Danube is an unmissable attraction partly because of its lasting connection with Strauss’s most famous work. It matters not how many other cities the river flows through, nor how far from blue the water actually is. In people’s minds the world over, as the tender melody plays, the Danube becomes forever a river of dreams in Vienna, shining with history and possibility.", zh: "如今，来到维也纳的游客可以在众多传统或现代音乐场馆中欣赏一场音乐会，尽享这座城市的音乐遗产。每天晚上，全城无数舞台上都会上演音乐会，令听众陶醉，并让他们重温古典音乐的辉煌时代。成群结队的游客被吸引到这座文化中心，其中不乏音乐爱好者。对他们而言，多瑙河是不容错过的景点，部分原因在于它与施特劳斯最著名作品的持久联系。这条河流经多少其他城市并不重要，河水实际上离蓝色有多远也无关紧要。在全世界人们的脑海中，当温柔的旋律响起，多瑙河便永远成了维也纳的梦想之河，闪耀着历史与无限可能的光芒。" }
+    ]
+  },
+  {
+    id: "u5",
+    label: "Unit 5",
+    title: "Unit 5: Sailing the ocean of stars",
+    subtitle: "共 8 段 · 太空探索与中国的航天征程",
+    keywords: {
+      "weightless": "adj. 失重的",
+      "demonstrated": "v. 演示，展示",
+      "buoyancy": "n. 浮力",
+      "magnifying": "adj. 放大的（magnifying glass 放大镜）",
+      "blossomed": "v. 绽放，开花",
+      "budding": "adj. 含苞待放的，崭露头角的",
+      "immemorial": "adj. 远古的（since time immemorial 自古以来）",
+      "fundamental": "adj. 基本的，根本的",
+      "galaxies": "n. 星系",
+      "fringe": "n. 边缘，外围",
+      "probes": "n. 探测器",
+      "dwells": "v. 居住，栖身",
+      "mythology": "n. 神话",
+      "evolution": "n. 演变，进化",
+      "marvelous": "adj. 了不起的，非凡的",
+      "gravity": "n. 重力，引力",
+      "scope": "n. 范围，领域",
+      "taikonauts": "n. 中国航天员",
+      "devoted": "v. 致力于，奉献（devote oneself to）",
+      "far-reaching": "adj. 影响深远的",
+      "artificial": "adj. 人造的，人工的",
+      "orbit": "n. 轨道",
+      "constellation": "n. 星座",
+      "infrastructure": "n. 基础设施",
+      "profoundly": "adv. 深深地，极大地",
+      "vital": "adj. 至关重要的（vital signs 生命体征）",
+      "detects": "v. 探测，察觉",
+      "infinite": "adj. 无限的，无穷的",
+      "endeavor": "n. 努力，事业",
+      "collaboration": "n. 合作，协作",
+      "pursuit": "n. 追求",
+      "flourishing": "adj. 繁荣的，蓬勃发展的"
+    },
+    paragraphs: [
+      { en: "How does water behave in the weightless environment of space? The answer was demonstrated during a live class by the Shenzhou-13 crew members aboard the Tiangong space station. In a buoyancy experiment, Wang Yaping put a table tennis ball in a glass of water. Instead of floating to the surface like on the Earth, the ball remained in the middle of the water. She also created a thin film of water within a metal ring by carefully adding water from a bag. The water-filled ring looked rather like a magnifying glass. Then she placed on the water film a folded paper flower that she and her daughter had made before her space journey. The paper flower magically “blossomed,” spreading out across the water. “The flower reminds me of my daughter,” Wang said to the students, “You are all budding flowers of our country. I hope your dreams can blossom in the vast universe.”", zh: "水在太空的失重环境中会呈现怎样的状态？神舟十三号乘组在天宫空间站进行的一场直播授课中展示了答案。在一项浮力实验中，王亚平将一个乒乓球放入一杯水中。乒乓球没有像在地球上那样浮到水面，而是停留在了水的中间。她还小心翼翼地从水袋里加水，在一个金属环内制出了一层薄薄的水膜。注满水的金属环看起来很像一面放大镜。接着，她把出征太空前和女儿一起折好的纸花放在水膜上。纸花神奇地“绽放”了，在水面上舒展开来。“这朵花让我想起了我的女儿，”王亚平对同学们说，“你们都是祖国含苞待放的花朵。希望你们的梦想都能在浩瀚宇宙中绽放。”" },
+      { en: "Actually, our journey to the ocean of stars has its origins in our ancient dreams. Space exploration arose from our desire to know about the universe, which for most of human history was mysterious and far out of reach. For thousands of years, we have looked at the heavens and wondered about the nature of the objects seen in the night sky. This curiosity has inspired myths since time immemorial. For example, in China, wonderful stories about Tiangong (Heavenly Palace), Chang’e (the Chinese goddess of the moon), and Yutu (the rabbit that accompanied the goddess Chang’e) built beautiful scenes in our imaginations, drawing us toward the stars.", zh: "其实，我们驶向星辰大海的征程源于古老的梦想。太空探索源自我们了解宇宙的渴望，而在人类历史的大部分时间里，宇宙一直神秘莫测、遥不可及。几千年来，我们仰望苍穹，思索着夜空中所见天体的本质。自古以来，这种好奇心催生了无数神话。例如，在中国，关于天宫、嫦娥（中国月亮女神）和玉兔（陪伴嫦娥的兔子）的精彩故事在我们的想象中构筑了美丽的画面，吸引着我们奔向星辰。" },
+      { en: "In modern times, with the development of rockets and advances in electronics and other technologies, it became possible to explore the unknown, which has helped address some fundamental questions such as: How big is the universe? When did it come into being? What is out there that we cannot see? We now know that the universe is about 90 billion light years across and it is nearly 14 billion years old. It contains hundreds of billions of galaxies, and the Earth is located on the outer fringe of the one known as the Milky Way.", zh: "到了现代，随着火箭的发展以及电子和其他技术的进步，探索未知成为可能，这有助于解答一些根本性问题，例如：宇宙有多大？它是何时诞生的？在那里有哪些我们看不见的东西？我们现在知道，宇宙的直径约为900亿光年，年龄近140亿年。它包含数千亿个星系，而地球就位于被称为银河系的星系的外缘。" },
+      { en: "Thanks to space probes, we also learned more about the place where our home planet dwells – the solar system. Launched in 1977, NASA’s Voyager 1 and Voyager 2 have been sending back photos and data about other planets. Mars rovers, including Zhurong, named after the god of fire in Chinese mythology, have taught us about the surface, the weather, and so on, of the Red Planet. Similarly, the lunar samples brought back by China’s Chang’e-5 mission have shed new light on the evolution of the moon.", zh: "多亏了太空探测器，我们对家园行星所栖身的太阳系也有了更多了解。1977年发射的美国宇航局“旅行者1号”和“旅行者2号”一直在发回其他行星的照片和数据。包括以中国神话中火神命名的“祝融号”在内的火星车，让我们了解了这颗红色星球的表面、天气等情况。同样，中国嫦娥五号任务带回的月球样本也为月球的演化提供了新线索。" },
+      { en: "Besides the marvelous findings of the machines we have launched, a new chapter of space exploration opened as humans were sent into space. When manned spacecraft overcame the Earth’s gravity, they expanded the scope of human activities from land, ocean, and the atmosphere to space. Chinese astronauts, also known as taikonauts, have devoted themselves to developing the space industry and made their mark in the history of space exploration. Yang Liwei went into space with China’s first manned spacecraft, Shenzhou-5. Zhai Zhigang, who went to space with Shenzhou-7, is the first Chinese astronaut to walk in space. The Shenzhou-13 crew members worked and lived on the Tiangong space station for six months, gaining valuable experience of long-term space travel.", zh: "除了我们发射的机器所取得的非凡发现外，随着人类被送入太空，太空探索翻开了新篇章。当载人航天器克服地球引力，它们将人类活动的范围从陆地、海洋和大气层拓展到了太空。中国航天员（也称为 taikonauts）致力于发展航天事业，并在太空探索史上留下了印记。杨利伟搭乘中国首艘载人飞船神舟五号进入太空。搭乘神舟七号升空的翟志刚成为首位进行太空行走的中国航天员。神舟十三号乘组在天宫空间站工作生活了六个月，积累了长期太空旅行的宝贵经验。" },
+      { en: "Space exploration is not just about things far away from the Earth; it has also brought far-reaching benefits to our everyday lives. The new technologies generated in space exploration have greatly promoted the development of other fields. Take artificial satellites operating in the Earth’s orbit as an example. They are used for communications, navigation, and Earth observations which give us more detailed storm warnings and cosmic weather forecasts. China independently built and operates the BeiDou Navigation Satellite System, named after the Chinese term for the Big Dipper constellation. It has been widely used in various fields, serving important national infrastructure needs, and has brought about remarkable economic and social benefits.", zh: "太空探索不仅关乎远离地球的事物，它还给我们的日常生活带来了深远的益处。太空探索中诞生的新技术极大地推动了其他领域的发展。以在地球轨道上运行的人造卫星为例，它们被用于通信、导航和地球观测，为我们提供更详细的风暴预警和空间天气预报。中国自主建设并运营了北斗卫星导航系统，其名称源自中文里的北斗七星。它已广泛应用于各个领域，服务于国家重要基础设施需求，带来了显著的经济和社会效益。" },
+      { en: "Likewise, a very long list of devices originally developed for space programs have found practical applications back on the Earth, and have profoundly changed our daily lives. Technologies developed in the 1960s to monitor astronauts’ vital signs have found their way into every hospital. NASA has helped explore ways of using spacesuit technology to improve firefighter protection. Based on the robotic arms used in space missions, Chinese scientists developed a dog-like security robot. Once it detects a dangerous situation, such as a fire, it will raise the alarm and report to a control system.", zh: "同样，一大批最初为太空计划研发的设备也在地球上找到了实际应用，深刻地改变了我们的日常生活。20世纪60年代为监测航天员生命体征而开发的技术，如今已进入每一家医院。美国宇航局协助探索了利用航天服技术来加强消防员防护的方法。基于太空任务中使用的机械臂，中国科学家研制出了一款仿生狗安防机器人。一旦探测到火灾等危险情况，它就会拉响警报并向控制系统报告。" },
+      { en: "With its infinite possibilities, space exploration is a cause which will enrich and strengthen humanity’s future. China is playing an increasingly important role in this endeavor. Committed to the peaceful use of space, China welcomes international collaboration in research programs at the Tiangong space station. Without doubt, the vast ocean of stars will remain a source of information and inspiration in our pursuit of better lives and a more flourishing world.", zh: "凭借其无限可能，太空探索是一项将丰富和增强人类未来的事业。中国正在这项事业中发挥越来越重要的作用。致力于和平利用太空，中国欢迎在天宫空间站的研究项目中开展国际合作。毫无疑问，在我们追求更美好生活和更繁荣世界的过程中，浩瀚的星辰大海将继续成为信息与灵感的源泉。" }
+    ]
+  }
+];
+
+let currentUnitIdx = 0;
+let mode = "read";
+let showZh = true;
+let allRevealed = false;
+let fontSize = 17;
+let toastTimer = null;
+let speakingIdx = -1;
+
+const $ = id => document.getElementById(id);
+
+function showToast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+function hashStr(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0) % 100;
+}
+
+function formatText(text, unit, pIdx) {
+  const tokens = text.split(/([A-Za-zÀ-ÿ’'-]+)/g);
+  return tokens.map((tok, tIdx) => {
+    if (!/[A-Za-z]/.test(tok)) return tok;
+    const clean = tok.toLowerCase().replace(/^['’-]+|['’-]+$/g, "");
+    const meaning = unit.keywords[clean];
+
+    if (mode === "read") {
+      if (meaning) {
+        return `<span class="kw" onclick="showToast('${tok.replace(/'/g, "\\'")}：${meaning.replace(/'/g, "\\'")}')">${tok}</span>`;
+      }
+      return tok;
+    }
+
+    if (mode === "cloze-core") {
+      if (meaning) {
+        return `<span class="blank ${allRevealed ? 'revealed' : ''}" onclick="this.classList.toggle('revealed')">${tok}</span>`;
+      }
+      return tok;
+    }
+
+    if (mode === "cloze-random") {
+      if (clean.length >= 4 && hashStr(`${unit.id}-${pIdx}-${tIdx}-${clean}`) < 25) {
+        return `<span class="blank ${allRevealed ? 'revealed' : ''}" onclick="this.classList.toggle('revealed')">${tok}</span>`;
+      }
+      return tok;
+    }
+
+    if (mode === "recite") {
+      if (tok.length >= 2) {
+        const first = tok[0];
+        const rest = tok.slice(1);
+        return `${first}<span class="blank ${allRevealed ? 'revealed' : ''}" onclick="this.classList.toggle('revealed')">${rest}</span>`;
+      }
+      return tok;
+    }
+    return tok;
+  }).join("");
+}
+
+function renderTabs() {
+  $("unitTabs").innerHTML = UNITS.map((u, idx) =>
+    `<button class="tab-btn ${idx === currentUnitIdx ? 'active' : ''}" onclick="switchUnit(${idx})">${u.label}</button>`
+  ).join("");
+}
+
+function renderApp() {
+  const unit = UNITS[currentUnitIdx];
+  const tipText = {
+    "read": "💡 提示：点击黄色高亮的重点词汇，底部会弹出中文释义。",
+    "cloze-core": "💡 完形模式：已挖空本单元高频核心词，点击蓝框可逐个核对答案。",
+    "cloze-random": "💡 随机完形：随机挖空约 25% 实词，模拟期末完形语境，点击蓝框揭晓。",
+    "recite": "💡 背诵模式：仅保留首字母提示，点击蓝框可逐词核对。"
+  }[mode];
+
+  let html = `
+    <div class="unit-header">
+      <h1 class="unit-title">${unit.title}</h1>
+      <p class="unit-meta">${unit.subtitle}</p>
+      <div class="tip-bar">${tipText}</div>
+    </div>
+  `;
+
+  unit.paragraphs.forEach((p, idx) => {
+    html += `
+      <div class="para-card ${speakingIdx === idx ? 'speaking' : ''}" id="para-${idx}">
+        <div class="para-top">
+          <span class="para-num">Para ${idx + 1}</span>
+          <div class="para-actions">
+            <button onclick="speakPara(${idx})" title="朗读本段">🔊 朗读</button>
+            <button onclick="toggleParaReveal(${idx})" title="显示/隐藏本段答案">👁️ 本段答案</button>
+          </div>
+        </div>
+        <p class="en-text" style="--font-size:${fontSize}px">${formatText(p.en, unit, idx)}</p>
+        <p class="zh-text ${showZh ? '' : 'hidden'}">${p.zh}</p>
+      </div>
+    `;
+  });
+
+  $("app").innerHTML = html;
+}
+
+function switchUnit(idx) {
+  stopSpeak();
+  currentUnitIdx = idx;
+  allRevealed = false;
+  renderTabs();
+  renderApp();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function toggleParaReveal(idx) {
+  const card = $(`para-${idx}`);
+  if (!card) return;
+  const blanks = card.querySelectorAll(".blank");
+  if (!blanks.length) return;
+  const hasHidden = Array.from(blanks).some(b => !b.classList.contains("revealed"));
+  blanks.forEach(b => b.classList.toggle("revealed", hasHidden));
+}
+
+function stopSpeak() {
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  speakingIdx = -1;
+  $("speakAllBtn").textContent = "🔊 朗读全文";
+  document.querySelectorAll(".para-card.speaking").forEach(el => el.classList.remove("speaking"));
+}
+
+function speakPara(idx, chain = false) {
+  if (!("speechSynthesis" in window)) {
+    showToast("当前浏览器不支持语音朗读");
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const unit = UNITS[currentUnitIdx];
+  if (idx >= unit.paragraphs.length) {
+    stopSpeak();
+    return;
+  }
+  speakingIdx = idx;
+  document.querySelectorAll(".para-card").forEach((el, i) => el.classList.toggle("speaking", i === idx));
+  const utter = new SpeechSynthesisUtterance(unit.paragraphs[idx].en);
+  utter.lang = "en-US";
+  utter.rate = parseFloat($("rateSelect").value);
+  utter.onend = () => {
+    if (chain) speakPara(idx + 1, true);
+    else stopSpeak();
+  };
+  window.speechSynthesis.speak(utter);
+}
+
+$("modeSelect").addEventListener("change", e => {
+  mode = e.target.value;
+  allRevealed = false;
+  renderApp();
+});
+$("toggleZhBtn").addEventListener("click", e => {
+  showZh = !showZh;
+  e.target.textContent = showZh ? "译文：开" : "译文：关";
+  e.target.classList.toggle("active", showZh);
+  document.querySelectorAll(".zh-text").forEach(el => el.classList.toggle("hidden", !showZh));
+});
+$("revealAllBtn").addEventListener("click", () => {
+  allRevealed = !allRevealed;
+  document.querySelectorAll(".blank").forEach(b => b.classList.toggle("revealed", allRevealed));
+});
+$("speakAllBtn").addEventListener("click", () => {
+  if (speakingIdx !== -1) {
+    stopSpeak();
+  } else {
+    $("speakAllBtn").textContent = "⏹️ 停止朗读";
+    speakPara(0, true);
+  }
+});
+$("fontIncBtn").addEventListener("click", () => {
+  fontSize = Math.min(26, fontSize + 1);
+  renderApp();
+});
+$("fontDecBtn").addEventListener("click", () => {
+  fontSize = Math.max(13, fontSize - 1);
+  renderApp();
+});
+$("themeBtn").addEventListener("click", e => {
+  document.body.classList.toggle("dark");
+  e.target.textContent = document.body.classList.contains("dark") ? "☀️" : "🌙";
+});
+
+renderTabs();
+renderApp();
+</script>
+</body>
+</html>
