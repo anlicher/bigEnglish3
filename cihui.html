@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>大学英语3 · U1-U6 课后词汇单选与速记神器</title>
+  <style>
+    :root {
+      --bg: #f6f7f9; --card: #ffffff; --text: #1f2937; --muted: #6b7280;
+      --primary: #2563eb; --primary-light: #dbeafe; --accent: #d97706; --accent-bg: #fef3c7;
+      --success: #059669; --success-bg: #d1fae5; --danger: #dc2626; --danger-bg: #fee2e2;
+      --border: #e5e7eb; --blank-bg: #e0e7ff;
+    }
+    body.dark {
+      --bg: #111827; --card: #1f2937; --text: #f3f4f6; --muted: #9ca3af;
+      --primary: #60a5fa; --primary-light: #1e3a8a; --accent: #fbbf24; --accent-bg: #451a03;
+      --success: #34d399; --success-bg: #064e3b; --danger: #f87171; --danger-bg: #7f1d1d;
+      --border: #374151; --blank-bg: #312e81;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.75; transition: background 0.25s, color 0.25s;
+    }
+    .navbar {
+      position: sticky; top: 0; z-index: 120; background: var(--card);
+      border-bottom: 1px solid var(--border); box-shadow: 0 2px 8px rgba(0,0,0,0.04); padding: 10px 16px;
+    }
+    .nav-inner { max-width: 940px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .brand { font-weight: 800; font-size: 1.06rem; color: var(--text); text-decoration: none; }
+    .nav-links { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .nav-link {
+      text-decoration: none; color: var(--text); background: var(--bg); border: 1px solid var(--border);
+      padding: 5px 11px; border-radius: 999px; font-size: 0.84rem; font-weight: 500; transition: all 0.2s;
+    }
+    .nav-link:hover { border-color: var(--primary); color: var(--primary); }
+    .nav-link.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    main { max-width: 940px; margin: 18px auto 70px; padding: 0 16px; }
+    .toolbar { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; margin-bottom: 16px; }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .tab-btn {
+      border: 1px solid var(--border); background: transparent; color: var(--text);
+      padding: 5px 12px; border-radius: 999px; cursor: pointer; font-size: 0.86rem; font-weight: 500; transition: all 0.2s;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .ctrl-btn, select {
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      padding: 5px 10px; border-radius: 8px; font-size: 0.84rem; cursor: pointer; transition: all 0.15s;
+    }
+    .ctrl-btn:hover { border-color: var(--primary); }
+    .ctrl-btn.active { background: var(--primary-light); color: var(--primary); border-color: var(--primary); font-weight: 600; }
+
+    .score-bar {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px 18px; margin-bottom: 16px; display: flex; justify-content: space-between;
+      align-items: center; flex-wrap: wrap; gap: 10px; font-size: 0.9rem;
+    }
+    .score-stats { display: flex; gap: 16px; flex-wrap: wrap; }
+    .stat-ok { color: var(--success); font-weight: 700; }
+    .stat-bad { color: var(--danger); font-weight: 700; }
+
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin-bottom: 14px; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .badge { font-size: 0.78rem; font-weight: 700; color: var(--primary); background: var(--primary-light); padding: 2px 8px; border-radius: 6px; }
+    .q-text { font-size: var(--font-size, 16.5px); line-height: 1.85; margin: 0; }
+    .ans-highlight { color: var(--primary); font-weight: 700; border-bottom: 2px solid var(--primary); padding: 0 3px; }
+    .blank {
+      display: inline-block; min-width: 90px; text-align: center; padding: 0 8px; margin: 0 2px;
+      border-bottom: 2px solid var(--primary); background: var(--blank-bg); color: transparent;
+      border-radius: 4px; cursor: pointer; user-select: none; transition: all 0.2s;
+    }
+    .blank.revealed { color: var(--primary); background: transparent; font-weight: 700; }
+    .zh-note { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); font-size: 0.9rem; color: var(--muted); }
+    .zh-note.hidden { display: none; }
+    .phrase-tag {
+      display: inline-block; margin-top: 6px; background: var(--accent-bg); color: var(--accent);
+      font-size: 0.84rem; padding: 2px 9px; border-radius: 6px; font-weight: 600;
+    }
+    .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 14px; }
+    .opt-btn {
+      text-align: left; border: 1.5px solid var(--border); background: var(--bg); color: var(--text);
+      padding: 10px 14px; border-radius: 10px; font-size: 0.94rem; cursor: pointer; transition: all 0.15s;
+      display: flex; gap: 8px; align-items: baseline;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-light); }
+    .opt-btn:disabled { cursor: default; }
+    .opt-btn.correct { border-color: var(--success); background: var(--success-bg); color: var(--success); font-weight: 600; }
+    .opt-btn.wrong { border-color: var(--danger); background: var(--danger-bg); color: var(--danger); }
+    .opt-letter { font-weight: 700; opacity: 0.75; }
+
+    .flash-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 12px; }
+    .flash-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; cursor: pointer; transition: all 0.2s;
+    }
+    .flash-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .flash-en { font-size: 1.05rem; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
+    .flash-zh { font-size: 0.92rem; color: var(--text); transition: filter 0.2s; }
+    .flash-zh.blur { filter: blur(6px); user-select: none; }
+    .flash-unit { font-size: 0.75rem; color: var(--muted); margin-top: 8px; }
+
+    #toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #111827; color: #fff; padding: 10px 18px; border-radius: 10px; font-size: 0.92rem;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25); opacity: 0; pointer-events: none; transition: all 0.25s; z-index: 999;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a class="brand" href="index.html">🎓 大英3 期末复习中心</a>
+    <div class="nav-links">
+      <a class="nav-link" href="index.html">✍️ 翻译 (U1-U6)</a>
+      <a class="nav-link" href="kewen.html">📖 完形 (U1-U5)</a>
+      <a class="nav-link active" href="cihui.html">🎯 词汇 (U1-U6)</a>
+      <a class="nav-link" href="tingli.html">🎧 听力 (U1-U4)</a>
+      <button class="ctrl-btn" id="themeBtn" title="切换深浅色">🌙</button>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <div class="toolbar">
+    <div class="tabs" id="unitTabs"></div>
+    <div class="controls">
+      <select id="modeSelect" title="切换模式">
+        <option value="quiz">📝 真题单选模拟（31题 4选1）</option>
+        <option value="cards">🗂️ 核心词组速记卡（考前必背）</option>
+        <option value="cloze">🧩 挖空自测模式</option>
+        <option value="study">📖 答案精读与解析</option>
+      </select>
+      <button class="ctrl-btn active" id="toggleZhBtn">译文/考点：开</button>
+      <button class="ctrl-btn" id="revealAllBtn">👁️ 全部揭晓/隐藏</button>
+      <button class="ctrl-btn" id="resetQuizBtn">🔄 重置答题</button>
+      <button class="ctrl-btn" id="onlyWrongBtn">❌ 只看错题</button>
+      <button class="ctrl-btn" id="fontDecBtn">A-</button>
+      <button class="ctrl-btn" id="fontIncBtn">A+</button>
+    </div>
+  </div>
+  <div id="app"></div>
+</main>
+<div id="toast"></div>
+
+<script>
+const DATA = [{"id": "u1", "label": "Unit 1", "questions": [{"id": "q1", "num": "1", "stem": "Now I am studying history and archaeology and I ________ my decision.", "options": ["am contented with", "am delighted at", "am contented to", "am dissatisfied with"], "answer": "am contented with", "phrase": "be contented with", "meaning": "对……感到满足/满意", "zh": "现在我在学习历史和考古学，我对自己的决定感到很满意。"}, {"id": "q2", "num": "2", "stem": "As we didn’t know each other, I ________ some resistance from her.", "options": ["was looking forward to", "braced myself for", "was unprepared for", "braced myself against"], "answer": "braced myself for", "phrase": "brace oneself for", "meaning": "为（困难/阻力）做好准备，咬紧牙关应对", "zh": "因为我们彼此不认识，我做好了遭到她一些抵触的心理准备。"}, {"id": "q3", "num": "3", "stem": "But we had a pleasant chat, and her love of life and ________ future plans amazed me.", "options": ["certainty of", "a vague idea of", "clarity about", "confusion about"], "answer": "clarity about", "phrase": "clarity about", "meaning": "对……有清晰的认识", "zh": "但我们聊得很愉快，她对生活的热爱以及对未来计划的清晰认识让我惊叹。"}, {"id": "q4", "num": "4", "stem": "If you ________ when making career choices, do you follow their example, or do things according to your own preferences?", "options": ["blaze your own trail", "take someone’s advice", "go your own way", "follow someone’s path"], "answer": "follow someone’s path", "phrase": "follow someone’s path", "meaning": "走别人的路，效仿他人", "zh": "如果在做职业选择时你走别人的路，你是效仿他们，还是按照自己的喜好行事？"}, {"id": "q5", "num": "5", "stem": "If you ________ creative ideas, are you full of ideas, or short of ideas?", "options": ["are brimming with", "are lacking in", "are full with", "are devoid of"], "answer": "are brimming with", "phrase": "be brimming with", "meaning": "充满（想法、活力等）", "zh": "如果你充满了创意，那你是想法多多，还是缺乏想法？"}, {"id": "q31", "num": "★ 补充", "stem": "After graduating from college, I worked in a local bank and ________ in my twenties.", "options": ["longed for a comfortable life", "led a hard life", "gave up a comfortable life", "secured a comfortable life"], "answer": "secured a comfortable life", "phrase": "secure a comfortable life", "meaning": "过上安稳舒适的生活（secure：获得、争取到）", "zh": "大学毕业后，我在当地一家银行工作，二十多岁就过上了安逸的生活。"}]}, {"id": "u2", "label": "Unit 2", "questions": [{"id": "q6", "num": "6", "stem": "We hope that we will be able to visit Paris again and spend more time ________ the Seine!", "options": ["marching across", "strolling around", "strolling off", "rushing through"], "answer": "strolling around", "phrase": "stroll around", "meaning": "漫步，闲逛", "zh": "我们希望能再次造访巴黎，花更多时间在塞纳河畔漫步！"}, {"id": "q7", "num": "7", "stem": "Choosing from the many options Paris offers was a really ________ for us.", "options": ["effortless job", "daunting prospect", "daunting task", "trivial matter"], "answer": "daunting task", "phrase": "daunting task", "meaning": "艰巨的任务，令人望而生畏的任务", "zh": "在巴黎提供的众多选项中做选择对我们来说真是一项艰巨的任务。"}, {"id": "q8", "num": "8", "stem": "In Chinese cities like Nanjing and Xi’an, the ancient city walls stand downtown, forming ________ the past and the present.", "options": ["a sharp contrast between", "a complete separation of", "a subtle mixture for", "a perfect blend of"], "answer": "a perfect blend of", "phrase": "a perfect blend of", "meaning": "……的完美融合", "zh": "在南京和西安等中国城市，古城墙矗立在市中心，形成了过去与现在的完美融合。"}, {"id": "q9", "num": "9", "stem": "________ at the back of the bay, the small town is home to 10,000 residents and is little known by outsiders.", "options": ["Tucked away", "Concealed from", "Spread out", "Standing out"], "answer": "Tucked away", "phrase": "be tucked away", "meaning": "坐落于僻静处，被掩藏起来", "zh": "这座小镇隐匿在海湾深处，居住着一万名居民，鲜为外界所知。"}]}, {"id": "u3", "label": "Unit 3", "questions": [{"id": "q10", "num": "10", "stem": "Some people think wrongly that they can’t be held responsible for what they say online since they ________.", "options": ["reveal their identity online", "share their opinions anonymously", "keep their opinions to themselves", "express their views openly"], "answer": "share their opinions anonymously", "phrase": "share one’s opinions anonymously", "meaning": "匿名发表意见", "zh": "有些人错误地认为，既然他们匿名发表观点，就无需为自己在网上的言论负责。"}, {"id": "q11", "num": "11", "stem": "Nowadays people ________ news and information, so it is necessary to decide what issues to pay attention to.", "options": ["are shielded from", "are deprived of", "are bombarded with", "are bombarded about"], "answer": "are bombarded with", "phrase": "be bombarded with", "meaning": "被大量……轰炸，被……狂轰滥炸", "zh": "如今人们不断被新闻和信息轰炸，因此有必要决定该关注哪些议题。"}, {"id": "q12", "num": "12", "stem": "In order to attract attention, some vloggers post videos with malicious content, which can ________ and hostility.", "options": ["ease anxiety", "relieve tension", "arouse curiosity", "provoke anxiety"], "answer": "provoke anxiety", "phrase": "provoke anxiety", "meaning": "引发焦虑", "zh": "为了博取眼球，一些视频博主发布带有恶意内容的视频，这可能会引发焦虑和敌意。"}, {"id": "q13", "num": "13", "stem": "We need to guard against the situation where a constant comparison with others leads to ________.", "options": ["low self-esteem", "strong self-confidence", "a sense of superiority", "high self-esteem"], "answer": "low self-esteem", "phrase": "low self-esteem", "meaning": "低自尊，自卑", "zh": "我们需要警惕不断与他人比较导致自卑的情况。"}]}, {"id": "u4", "label": "Unit 4", "questions": [{"id": "q14", "num": "14", "stem": "Having been born and raised in the city, she felt ________ to it, and chose to stay and help with its development.", "options": ["a feeling of alienation", "a strong attachment", "a weak attachment", "a sense of indifference"], "answer": "a strong attachment", "phrase": "strong attachment", "meaning": "对……的深厚依恋/感情", "zh": "在这座城市土生土长，她对它怀有深厚的依恋，于是选择留下来助力它的发展。"}, {"id": "q15", "num": "15", "stem": "This magnificent painting of the Swiss Alps has ________.", "options": ["lost its original appeal", "failed to do justice to its beauty", "captured the natural charm of the area", "reduced the landscape to a cliché"], "answer": "captured the natural charm of the area", "phrase": "capture the natural charm", "meaning": "捕捉/展现天然魅力", "zh": "这幅描绘瑞士阿尔卑斯山的宏伟画作捕捉到了该地区的自然魅力。"}, {"id": "q16", "num": "16", "stem": "Every summer, people from all over the world ________ the small town to appreciate remarkable works by the most prestigious designers.", "options": ["crowd around", "stay away from", "flee from", "flock to"], "answer": "flock to", "phrase": "flock to", "meaning": "蜂拥而至，成群涌向", "zh": "每年夏天，来自世界各地的人们蜂拥到这座小镇，欣赏最负盛名的设计师们的非凡作品。"}, {"id": "q17", "num": "17", "stem": "The unique style of construction, the traditional culture, and the delicious food of the city ________ and attract them back year after year.", "options": ["delight visitors", "drive visitors away", "delight in visitors", "disappoint visitors"], "answer": "delight visitors", "phrase": "delight a visitor", "meaning": "令游客愉悦", "zh": "这座城市独特的建筑风格、传统文化和美味佳肴令游客流连忘返，年复一年地吸引着他们重游。"}, {"id": "q18", "num": "18", "stem": "When the sea bridge was completed and finally opened to traffic, it ________ and attracted many tourists.", "options": ["aroused little interest", "caused a sensation", "passed unnoticed", "caused confusion"], "answer": "caused a sensation", "phrase": "cause a sensation", "meaning": "引起轰动", "zh": "当跨海大桥竣工并最终通车时，它引起了轰动并吸引了众多游客。"}, {"id": "q19", "num": "19", "stem": "The development proposal has ________ the local people and is expected to fuel a boom in tourism over the next five years.", "options": ["won out against", "been turned down by", "won over", "alienated"], "answer": "won over", "phrase": "win over", "meaning": "赢得……的支持，说服", "zh": "这项发展提案赢得了当地民众的支持，预计将在未来五年推动旅游业蓬勃发展。"}]}, {"id": "u5", "label": "Unit 5", "questions": [{"id": "q20", "num": "20", "stem": "The latest research program carried out at the space station has ________ the relationship between Mars and its two moons.", "options": ["kept silent about", "obscured", "cast doubt on", "shed light on"], "answer": "shed light on", "phrase": "shed light on", "meaning": "阐明，使……更清楚", "zh": "在空间站开展的最新研究项目阐明了火星与其两颗卫星之间的关系。"}, {"id": "q21", "num": "21", "stem": "Increasing interest in exploring the universe partly lies in the fact that there are ________ in terms of what may be found.", "options": ["infinite possibilities", "few alternatives", "finite possibilities", "limited options"], "answer": "infinite possibilities", "phrase": "infinite possibility", "meaning": "无限可能", "zh": "人们对探索宇宙的兴趣日益浓厚，部分原因在于可能会发现的东西存在无限可能。"}, {"id": "q22", "num": "22", "stem": "To achieve more breakthroughs in space exploration, our country ________ in research programs.", "options": ["competes with other nations", "welcomes international collaboration", "rejects international collaboration", "avoids working with others"], "answer": "welcomes international collaboration", "phrase": "welcome international collaboration", "meaning": "欢迎国际合作", "zh": "为了在太空探索中取得更多突破，我国欢迎在研究项目中开展国际合作。"}, {"id": "q23", "num": "23", "stem": "The advance of science and technology ________ the combination of our everlasting curiosity about the outside world and our dissatisfaction with the present state of things.", "options": ["results in", "is independent of", "arises from", "gives rise to"], "answer": "arises from", "phrase": "arise from", "meaning": "源于，由……产生", "zh": "科学技术的进步源于我们对外界永恒的好奇心以及对现状的不满。"}, {"id": "q24", "num": "24", "stem": "While China was a relative latecomer to space exploration, the country is certainly ________ these days.", "options": ["falling behind", "losing ground", "making its way", "making its mark"], "answer": "making its mark", "phrase": "make one’s mark", "meaning": "崭露头角，留下印记/成名", "zh": "虽然中国在太空探索领域起步相对较晚，但如今无疑正在崭露头角、留下深刻印记。"}, {"id": "q25", "num": "25", "stem": "The intelligent system can not only automatically record incidents, but also ________ immediately when abnormal events occur.", "options": ["raise the alarm", "hold back the news", "ignore the warning", "sound the all-clear"], "answer": "raise the alarm", "phrase": "raise the alarm", "meaning": "发出警报，敲响警钟", "zh": "该智能系统不仅能自动记录事件，还能在异常事件发生时立即发出警报。"}, {"id": "q26", "num": "26", "stem": "Generations of scientists spared no effort ________ China’s aerospace goals, and have greatly contributed to the global cause of space exploration.", "options": ["at the expense of", "in their pursuit of", "in defiance of", "in their avoidance of"], "answer": "in their pursuit of", "phrase": "in one’s pursuit of", "meaning": "在追求……的过程中", "zh": "一代代科学家在追求中国航天目标的过程中不遗余力，为全球太空探索事业作出了巨大贡献。"}]}, {"id": "u6", "label": "Unit 6", "questions": [{"id": "q27", "num": "27", "stem": "To better battle the disease ________, an international conference will be held by the United Nations.", "options": ["on a local scale", "in a narrow scope", "on a global scale", "on a small scale"], "answer": "on a global scale", "phrase": "on a global scale", "meaning": "在全球范围内，大规模地", "zh": "为了在全球范围内更好地抗击这种疾病，联合国将召开一次国际会议。"}, {"id": "q28", "num": "28", "stem": "The lives of nearly 100 million poverty-stricken people in China have changed greatly for the better over the past years, thanks to the ________ campaign.", "options": ["wealth accumulation", "income inequality", "poverty measurement", "poverty alleviation"], "answer": "poverty alleviation", "phrase": "poverty alleviation", "meaning": "扶贫，减贫", "zh": "多亏了脱贫攻坚运动，过去几年中国近一亿贫困人口的生活发生了巨大改善。"}, {"id": "q29", "num": "29", "stem": "The local government plans to provide services to ________, including income assistance, insurance, housing, education, employment, and personal and family stability.", "options": ["address a social need", "ignore a social need", "address a personal want", "create a social problem"], "answer": "address a social need", "phrase": "address a social need", "meaning": "满足/回应社会需求", "zh": "地方政府计划提供服务以满足社会需求，包括收入援助、保险、住房、教育、就业以及个人和家庭稳定。"}, {"id": "q30", "num": "30", "stem": "Railway construction should ________ strategies for local economic development and tourism planning.", "options": ["be isolated from", "be integrated with", "be separated from", "be integrated by"], "answer": "be integrated with", "phrase": "be integrated with", "meaning": "与……相结合/融为一体", "zh": "铁路建设应当与地方经济发展战略和旅游规划相结合。"}]}];
+
+let currentTab = "all";
+let mode = "quiz";
+let showZh = true;
+let allRevealed = false;
+let onlyWrong = false;
+let fontSize = 16.5;
+let userAnswers = {};
+let toastTimer = null;
+const $ = id => document.getElementById(id);
+
+function showToast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
+}
+
+function getQuestions() {
+  let qs = currentTab === "all"
+    ? DATA.flatMap(u => u.questions.map(q => ({ ...q, unitLabel: u.label })))
+    : (DATA.find(u => u.id === currentTab)?.questions || []).map(q => ({ ...q, unitLabel: DATA.find(u => u.id === currentTab).label }));
+  if (onlyWrong && mode === "quiz") {
+    qs = qs.filter(q => userAnswers[q.id] && !userAnswers[q.id].correct);
+  }
+  return qs;
+}
+
+function renderTabs() {
+  const tabs = [{ id: "all", label: "🔥 全部 31 题" }, ...DATA.map(u => ({ id: u.id, label: u.label }))];
+  $("unitTabs").innerHTML = tabs.map(t =>
+    `<button class="tab-btn ${t.id === currentTab ? 'active' : ''}" onclick="switchTab('${t.id}')">${t.label}</button>`
+  ).join("");
+}
+
+function switchTab(id) {
+  currentTab = id;
+  allRevealed = false;
+  renderTabs();
+  renderApp();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function selectOption(qid, optIdx) {
+  if (userAnswers[qid]) return;
+  const allQs = DATA.flatMap(u => u.questions);
+  const q = allQs.find(x => x.id === qid);
+  const selected = q.options[optIdx];
+  userAnswers[qid] = { selected, correct: selected === q.answer };
+  renderApp();
+}
+
+function renderQuiz() {
+  const allInTab = currentTab === "all"
+    ? DATA.flatMap(u => u.questions)
+    : (DATA.find(u => u.id === currentTab)?.questions || []);
+  let answered = 0, ok = 0, bad = 0;
+  allInTab.forEach(q => {
+    if (userAnswers[q.id]) { answered++; if (userAnswers[q.id].correct) ok++; else bad++; }
+  });
+  const acc = answered ? Math.round((ok / answered) * 100) : 0;
+  const qs = getQuestions();
+
+  let html = `
+    <div class="score-bar">
+      <div class="score-stats">
+        <span>进度：<b>${answered} / ${allInTab.length}</b></span>
+        <span class="stat-ok">答对：${ok}</span>
+        <span class="stat-bad">答错：${bad}</span>
+        <span>正确率：<b>${acc}%</b></span>
+      </div>
+      <div style="font-size:0.82rem;color:var(--muted)">收录 U1—U6 全部 30 道精选单选 + 1 道补充题</div>
+    </div>
+  `;
+
+  if (!qs.length) {
+    return html + `<div class="card" style="text-align:center;color:var(--muted);padding:32px;">当前没有错题 🎉 点击上方“只看错题”返回全部题目。</div>`;
+  }
+
+  const letters = ["A", "B", "C", "D"];
+  qs.forEach(q => {
+    const ua = userAnswers[q.id];
+    const filledStem = ua
+      ? q.stem.replace("________", `<span class="ans-highlight">${q.answer}</span>`)
+      : q.stem.replace("________", `<span style="border-bottom:2px solid var(--primary);padding:0 24px;">&nbsp;</span>`);
+
+    html += `
+      <div class="card">
+        <div class="card-top">
+          <span class="badge">${q.unitLabel} · 第 ${q.num} 题</span>
+          ${ua ? (ua.correct ? '<span class="stat-ok">✅ 正确</span>' : '<span class="stat-bad">❌ 错误</span>') : ''}
+        </div>
+        <p class="q-text" style="--font-size:${fontSize}px">${filledStem}</p>
+        <div class="options-grid">
+          ${q.options.map((o, i) => {
+            let cls = "";
+            if (ua) {
+              if (o === q.answer) cls = "correct";
+              else if (o === ua.selected) cls = "wrong";
+            }
+            return `<button class="opt-btn ${cls}" ${ua ? 'disabled' : ''} onclick="selectOption('${q.id}', ${i})">
+              <span class="opt-letter">${letters[i]}.</span><span>${o}</span>
+            </button>`;
+          }).join("")}
+        </div>
+        ${ua ? `
+          <div class="zh-note ${showZh ? '' : 'hidden'}">
+            <div><b>句意：</b>${q.zh}</div>
+            <div class="phrase-tag">🔑 考点词组：${q.phrase} — ${q.meaning}</div>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  });
+  return html;
+}
+
+function renderCards() {
+  const qs = currentTab === "all"
+    ? DATA.flatMap(u => u.questions.map(q => ({ ...q, unitLabel: u.label })))
+    : (DATA.find(u => u.id === currentTab)?.questions || []).map(q => ({ ...q, unitLabel: DATA.find(u => u.id === currentTab).label }));
+  return `
+    <div class="score-bar">
+      <div><b>🗂️ U1—U6 核心考点词组速记卡（共 ${qs.length} 个）</b></div>
+      <div style="font-size:0.82rem;color:var(--muted)">点击卡片遮挡/显示中文释义 · 重点记词组含义与搭配</div>
+    </div>
+    <div class="flash-grid">
+      ${qs.map(q => `
+        <div class="flash-card" onclick="this.querySelector('.flash-zh').classList.toggle('blur')">
+          <div class="flash-en">${q.phrase}</div>
+          <div class="flash-zh ${allRevealed ? '' : 'blur'}">${q.meaning}</div>
+          <div class="flash-unit">${q.unitLabel} · 第 ${q.num} 题 · 点击显隐</div>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+function renderStudyOrCloze(isCloze) {
+  const qs = currentTab === "all"
+    ? DATA.flatMap(u => u.questions.map(q => ({ ...q, unitLabel: u.label })))
+    : (DATA.find(u => u.id === currentTab)?.questions || []).map(q => ({ ...q, unitLabel: DATA.find(u => u.id === currentTab).label }));
+  return qs.map(q => {
+    const slot = isCloze
+      ? `<span class="blank ${allRevealed ? 'revealed' : ''}" onclick="this.classList.toggle('revealed')">${q.answer}</span>`
+      : `<span class="ans-highlight">${q.answer}</span>`;
+    return `
+      <div class="card">
+        <div class="card-top"><span class="badge">${q.unitLabel} · 第 ${q.num} 题</span></div>
+        <p class="q-text" style="--font-size:${fontSize}px">${q.stem.replace("________", slot)}</p>
+        <div class="zh-note ${showZh ? '' : 'hidden'}">
+          <div><b>句意：</b>${q.zh}</div>
+          <div class="phrase-tag">🔑 ${q.phrase}：${q.meaning}</div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderApp() {
+  if (mode === "quiz") $("app").innerHTML = renderQuiz();
+  else if (mode === "cards") $("app").innerHTML = renderCards();
+  else $("app").innerHTML = renderStudyOrCloze(mode === "cloze");
+}
+
+$("modeSelect").addEventListener("change", e => {
+  mode = e.target.value;
+  allRevealed = (mode === "cards") ? true : false;
+  renderApp();
+});
+$("toggleZhBtn").addEventListener("click", e => {
+  showZh = !showZh;
+  e.target.textContent = showZh ? "译文/考点：开" : "译文/考点：关";
+  e.target.classList.toggle("active", showZh);
+  document.querySelectorAll(".zh-note").forEach(el => el.classList.toggle("hidden", !showZh));
+});
+$("revealAllBtn").addEventListener("click", () => {
+  allRevealed = !allRevealed;
+  if (mode === "cards") document.querySelectorAll(".flash-zh").forEach(el => el.classList.toggle("blur", !allRevealed));
+  else document.querySelectorAll(".blank").forEach(b => b.classList.toggle("revealed", allRevealed));
+});
+$("resetQuizBtn").addEventListener("click", () => {
+  userAnswers = {};
+  onlyWrong = false;
+  $("onlyWrongBtn").classList.remove("active");
+  renderApp();
+  showToast("已重置全部答题记录！");
+});
+$("onlyWrongBtn").addEventListener("click", e => {
+  onlyWrong = !onlyWrong;
+  e.target.classList.toggle("active", onlyWrong);
+  renderApp();
+});
+$("fontIncBtn").addEventListener("click", () => { fontSize = Math.min(24, fontSize + 1); renderApp(); });
+$("fontDecBtn").addEventListener("click", () => { fontSize = Math.max(13, fontSize - 1); renderApp(); });
+$("themeBtn").addEventListener("click", e => {
+  document.body.classList.toggle("dark");
+  e.target.textContent = document.body.classList.contains("dark") ? "☀️" : "🌙";
+});
+
+renderTabs();
+renderApp();
+</script>
+</body>
+</html>
